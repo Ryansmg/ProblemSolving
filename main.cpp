@@ -1,0 +1,238 @@
+#include <cstdlib>
+#pragma region optimize
+// #pragma GCC optimize("O3,unroll-loops,inline")
+// #pragma GCC target("avx,avx2,bmi,bmi2,lzcnt,popcnt")
+#define USE_FILE_IO false
+#pragma endregion
+
+#pragma region
+
+#include <bits/stdc++.h>
+#include <list>
+#include <random>
+#include <cassert>
+
+using i64 = long long; using i32 = signed;
+using f64 = long double; using f32 = double;
+
+using vl = std::vector<i64>;
+using vb = std::vector<bool>;
+
+#define all(v_) (v_).begin(), (v_).end()
+#define forn(name_, val_) for(long long name_ = 0; name_ < (val_); name_++)
+#define forf(name_, start_, end_) for(long long name_ = (start_); name_ <= (end_); name_++)
+#define forr(name_, start_, end_) for(long long name_ = (start_); name_ >= (end_); name_--)
+#define CONCAT_INNER_(x, y) x##y
+#define CONCAT_(x, y) CONCAT_INNER_(x, y)
+#define repeat_(n, i) for(long long i = 0; i < n; i++)
+#define rep(n) repeat_(n, CONCAT_(rep_var_, __COUNTER__))
+long long iR_v_, iR_v5_;
+#define inRep() std::cin>>iR_v_; forn(iR_v3_, iR_v_)
+#define tcRep() std::cin>>iR_v5_; forf(TCN, 1, iR_v5_)
+template <typename T, typename Compare> inline T pop(std::priority_queue<T, std::vector<T>, Compare> &pq_) { T t_ = pq_.top(); pq_.pop(); return t_; }
+template <typename T> inline T pop(std::stack<T> &st_) { T t_ = st_.top(); st_.pop(); return t_; }
+template <typename T> inline T pop(std::stack<T, std::vector<T>> &st_) { T t_ = st_.top(); st_.pop(); return t_; }
+template <typename T> inline T pop(std::queue<T> &q_) { T t_ = q_.front(); q_.pop(); return t_; }
+template <typename T> inline T pop(std::queue<T, std::list<T>> &q_) { T t_ = q_.front(); q_.pop(); return t_; }
+template <typename T> inline T pop(std::vector<T> &arr_) { T t_ = arr_.back(); arr_.pop_back(); return t_; }
+template <typename T> inline void reverse(T& v_) { std::reverse(v_.begin(), v_.end()); }
+template <typename T> inline void sort(T& v_) { std::sort(v_.begin(), v_.end()); }
+template <typename T> inline T sorted(T v_) { std::sort(v_.begin(), v_.end()); return v_; }
+template <typename T, typename Cmp> inline void sort(T& v_, const Cmp& cmp) { std::sort(v_.begin(), v_.end(), cmp); }
+template <typename T, typename Cmp> inline T sorted(T v_, const Cmp& cmp) { std::sort(v_.begin(), v_.end(), cmp); return v_; }
+template <typename T> inline void compress(T &v_, const bool& autosort = true) { if(autosort) std::sort(v_.begin(), v_.end()); v_.erase(std::unique(v_.begin(), v_.end()), v_.end()); }
+template <typename T> inline T compressed(T v_, const bool& autosort = true) { compress(v_, autosort); return v_; }
+template <typename T> inline long long cidx(const T &val, const std::vector<T> &compressed) { return std::lower_bound(compressed.begin(), compressed.end(), val) - compressed.begin(); }
+template <typename T> inline std::vector<T> merge(const std::vector<T>&a, const std::vector<T>&b) {
+    std::vector<T> ret(a.size()+b.size()); std::merge(a.begin(), a.end(), b.begin(), b.end(), ret.begin()); return ret;
+}
+template <typename T, typename Cmp> inline std::vector<T> merge(const std::vector<T>&a, const std::vector<T>&b, const Cmp& cmp) {
+    std::vector<T> ret(a.size()+b.size()); std::merge(a.begin(), a.end(), b.begin(), b.end(), ret.begin(), cmp); return ret;
+}
+template <typename T, typename B, typename MOD>
+inline T pow_(T a, B b, MOD mod) {
+    a%=mod; b--;
+    T ans=a;while(b){if(b&1)ans=ans*a%mod;b>>=1;a=a*a%mod;} return ans;
+}
+template <typename T> inline T sq_(const T& v_) { return v_ * v_; }
+template <typename T> T modInv(T a, const T& m, bool chkGcd = false) { // by @kuhyaku
+    T b = m, u = 1, v = 0; if(chkGcd) assert(std::gcd(a, m) == 1);
+    while (b) { T t = a / b; a -= t * b; std::swap(a, b); u -= t * v; std::swap(u, v); }
+    u %= m; if (u < 0) {u += m;} return u;
+}
+inline long long pow(long long a, long long b, long long mod) {return pow_(b < 0 ? modInv(a, mod) : a, std::abs(b), mod);}
+inline long long pow(long long a, long long b) { long long ans=1;while(b){if(b&1)ans=ans*a;b>>=1;a=a*a;} return ans; }
+template <typename T> inline T max(const std::vector<T>& v_) { T ret = v_.empty() ? std::numeric_limits<T>::min() : v_[0]; for(const T &t_ : v_) { ret = std::max(ret, t_); } return ret; }
+template <typename T> inline T min(const std::vector<T>& v_) { T ret = v_.empty() ? std::numeric_limits<T>::max() : v_[0]; for(const T &t_ : v_) { ret = std::min(ret, t_); } return ret; }
+inline long long max(long long a, long long b) { return a > b ? a : b; } inline long long min(long long a, long long b) { return a < b ? a : b; }
+template <typename T> inline T sum(const std::vector<T>& v_) { T s_ = T(); {for(const T& i_ : v_) s_ += i_;} return s_; }
+template <typename T> inline T gcd_(T a, T b) { if(a < b) std::swap(a, b); while(b) { T r = a % b; a = b; b = r; } return a; }
+inline signed popcount(long long v) { return __builtin_popcountll(*reinterpret_cast<unsigned long long*>(&v)); }
+/// count leading zeros (000010 => 4)
+inline auto clz(long long v) { return __builtin_clzll(v); }
+/// left most bit (000100 => 2)
+inline signed lmb(long long v) { return 63 - clz(v); }
+
+[[maybe_unused]] constexpr i64 inf = 1'000'000'000;
+[[maybe_unused]] constexpr i64 INF = 1'000'000'000'000'000'000;
+[[maybe_unused]] constexpr i64 mod9 = 998'244'353;
+[[maybe_unused]] constexpr i64 mod1 = 1'000'000'007;
+[[maybe_unused]] constexpr f64 pi = 3.14159265358979323846;
+
+std::mt19937 m1gn_(std::chrono::steady_clock::now().time_since_epoch().count());
+std::uniform_int_distribution<long long> uni3i64_(0, 9223372036854775807);
+#define rand rand_
+inline long long randl() { return uni3i64_(m1gn_); }
+/// inclusive
+inline long long rand_(long long l_, long long r_) { return randl() % (r_ - l_ + 1) + l_; }
+inline long long rand_(long long n_) { return rand_(0, n_-1); }
+
+template <typename Iter> void shuffle(Iter first, Iter last) {
+    if (first == last) return;
+    for (Iter i = first + 1; i != last; ++i)
+        std::iter_swap(i, first + rand(int(i - first) + 1));
+}
+template <typename T> void shuffle(T& arr) { shuffle(arr.begin(), arr.end()); }
+
+#define ci64 const i64 &
+#define ci32 const i32 &
+
+template <typename T>
+std::ostream& operator<<(std::ostream& out, const std::vector<T>& arr) {
+    for(size_t i = 0; i < arr.size(); i++) {
+        if(i) out << ' ';
+        out << arr[i];
+    }
+    return out;
+}
+
+template <typename T = long long> inline T get() { T t; std::cin >> t; return t; }
+template <typename ...T> inline void get(T&... a_) { (std::cin >> ... >> a_); }
+inline void put() {}
+template <typename ...T> inline void put(const T&... a_) { (std::cout << ... << a_); }
+inline void ln() { std::cout << '\n'; }
+template <typename ...T> inline void ln(const T&... a_) { (std::cout << ... << a_) << '\n'; }
+template <typename ...T> inline void putsep(const T&... a_) { (put(a_, ' '), ...); }
+template <typename ...T> inline void lnsep(const T&... a_) { putsep(a_...); ln(); }
+
+std::vector<long long> getI64s(int count) {
+    std::vector<long long> arr(count);
+    for(int i = 0; i < count; i++)
+        std::cin >> arr[i];
+    return arr;
+}
+
+#define in64(...) long long __VA_ARGS__; get(__VA_ARGS__)
+#define instr(...) std::string __VA_ARGS__; get<std::string>(__VA_ARGS__)
+
+inline std::string readline() {
+    char c = '\n'; while(c == '\n') std::cin.get(c);
+    std::string s; std::getline(std::cin, s);
+    s = c + s; return s;
+}
+
+struct enable_fastio_ {
+    enable_fastio_() {
+        std::ios::sync_with_stdio(false); std::cin.tie(nullptr); std::cout.tie(nullptr);
+#ifdef LOCAL
+#if USE_FILE_IO
+        freopen("../in.txt", "r", stdin);
+        freopen("../out.txt", "w", stdout);
+#endif
+#endif
+    }
+} efio_;
+
+template <typename T, typename ...Vals>
+inline bool chmin(T& target, const Vals&... vals) {
+    bool ans = false;
+    ((target = target > vals ? (ans = true, vals) : target), ...);
+    return ans;
+}
+
+template <typename T, typename ...Vals>
+inline bool chmax(T& target, const Vals&... vals) {
+    bool ans = false;
+    ((target = target < vals ? (ans = true, vals) : target), ...);
+    return ans;
+}
+
+
+#pragma endregion
+
+#pragma region ext
+
+struct range {
+    // [s, e]
+    long long s = 0, e = 0;
+    range() {}
+    explicit range(long long n) : s(0), e(n-1) {}
+    range(long long start, long long end) : s(start), e(end) {}
+
+    private:
+};
+
+/// requirements: (T + T), add -> (T += AddType)
+/// 1-based index (for default)
+template <typename T = long long, typename AddType = T>
+struct segtree {
+    std::vector<T> tree; signed n = -1; signed offset = 1;
+    explicit segtree(const std::vector<T> &arr) {
+        n = signed(arr.size()); tree = std::vector<T>(2 * n, T());
+        for(signed i = n, j = 0; i < 2 * n; i++, j++) tree[i] = arr[j];
+        for(signed i = n - 1; i > 0; i--) tree[i] = tree[i << 1] + tree[i << 1 | 1];
+    }
+    segtree() = default;
+    explicit segtree(signed i) { tree = std::vector<T>(i * 2, T()); n = i; }
+    segtree(signed lBound, signed rBound) {
+        n = rBound - lBound + 1; offset = lBound;
+        tree = std::vector<T>(n * 2, T());
+    }
+    void add(signed tar, const AddType& val) { tar -= offset;
+        tree[n + tar] += val;
+        for(signed i = (n + tar) >> 1; i; i >>= 1) tree[i] = tree[i << 1] + tree[i << 1 | 1];
+    }
+    void set(signed tar, const T &val) { tar -= offset;
+        tree[n + tar] = val;
+        for(signed i = (n + tar) >> 1; i; i >>= 1) tree[i] = tree[i << 1] + tree[i << 1 | 1];
+    }
+    template <typename T2>
+#ifdef __cpp_concepts
+    requires (!std::is_convertible_v<T2, T>)
+#endif
+    inline void set(signed tar, const T2& val) { set(tar, T(val)); }
+    template <typename T2, typename... T3>
+#ifdef __cpp_concepts
+    requires (sizeof...(T3) > 0)
+#endif
+    inline void set(signed tar, const T2& val, const T3&... arr) { set(tar, T(val, arr...)); }
+    T query(signed left, signed right) { left -= offset; right -= offset;
+        signed l = n + left, r = n + right + 1;
+        T ansL, ansR;
+        bool lSet = false, rSet = false;
+        for(; l < r; l >>= 1, r >>= 1) {
+            if(l & 1) {
+                if(!lSet) lSet = true, ansL = tree[l++];
+                else ansL = ansL + tree[l++];
+            }
+            if(r & 1) {
+                if(!rSet) rSet = true, ansR = tree[--r];
+                else ansR = tree[--r] + ansR;
+            }
+        }
+        if(!lSet) return ansR;
+        if(!rSet) return ansL;
+        return ansL + ansR;
+    }
+    inline T query(signed tar) { return tree[n + tar - offset]; }
+#ifdef __cpp_lib_span
+    std::span<T> getLeafs() { return std::span<T>(tree.begin() + n, tree.begin() + 2 * n); }
+#endif
+};
+
+#pragma endregion
+
+
+int main() {
+    
+}

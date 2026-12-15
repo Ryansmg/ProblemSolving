@@ -1,0 +1,21 @@
+[
+  {
+    "label": "C++23: Run",
+    "command": "bash",
+    "args": [".zed/build-cpp.sh", "run"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "env": { "ZED_RELATIVE_FILE": "$ZED_RELATIVE_FILE" },
+    "shell": { "program": "bash" },
+    "save": "current",
+    "reveal": "always"
+  },
+  {
+    "label": "C++23: Debug Build",
+    "command": "bash",
+    "args": [".zed/build-cpp.sh", "debug"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "env": { "ZED_RELATIVE_FILE": "$ZED_RELATIVE_FILE" },
+    "shell": { "program": "bash" },
+    "save": "current"
+  }
+]
